@@ -20,7 +20,7 @@ contracts only.
   ask by a real edge after spread.
 - Sizing: sqrt(score) allocation of a 45%-of-equity budget, capped at
   4% per event and 8% per correlated cluster (Cuba, ceasefires, Fed,
-  AI-model, bills, leader-out), filled in $2,800 chunks so orders stay
+  AI-model, bills, leader-out), filled in $1,800 chunks so orders stay
   inside the venue volume cap.
 - Risk: hard flatten and halt at -1.6% equity, profit-lock flatten at
   +2.2% with a 12-hour cooldown, exit any position marked at 0.9975+,

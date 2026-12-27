@@ -33,8 +33,8 @@ if (!KEY) { console.error('CT_API_KEY missing'); process.exit(1); }
 const BUDGET = 0.45;          // max total cost deployed
 const EVENT_CAP = 0.04;       // max cost in one event
 const CLUSTER_CAP = 0.08;     // max cost in one correlated cluster
-const CHUNK_USD = 2800;       // max cost per order (volume-cap friendly)
-const MAX_BUYS_PER_TICK = 4;
+const CHUNK_USD = 1800;       // max cost per order (volume-cap friendly)
+const MAX_BUYS_PER_TICK = 5;
 const MAX_POSITIONS = 16;
 const DRAWDOWN_STOP = -0.016; // flatten everything and halt
 const PROFIT_LOCK = 0.022;    // flatten, cool down, then redeploy smaller
@@ -107,6 +107,10 @@ function clusterOf(name) {
 // with time to resolution, and rank by edge per unit of variance.
 function buildCandidates(instruments, markets, now) {
   const byQuestion = new Map(markets.map((m) => [norm(m.question), m]));
+  // NO symbols are not derivable from YES symbols (truncated names carry
+  // a hash suffix that differs per side), so index the real list.
+  const symbolOf = new Map(instruments.map(
+    (i) => [`${i.event_id}|${i.name}|${i.outcome_side}`, i.symbol]));
   const out = [];
   for (const inst of instruments) {
     if (inst.outcome_side !== 'yes' || !inst.tradable) continue;
@@ -145,8 +149,9 @@ function buildCandidates(instruments, markets, now) {
     const liqFactor = Math.min(1, liquidity / 150000);
     const score = (edge / (1 - favP + 0.02)) * liqFactor
       * (tier === 1 ? 1 : 0.55);
-    const symbol = favYes ? inst.symbol
-      : inst.symbol.replace(/_YES\.POLYMARKET$/, '_NO.POLYMARKET');
+    const symbol = symbolOf.get(
+      `${inst.event_id}|${inst.name}|${favYes ? 'yes' : 'no'}`);
+    if (!symbol) continue;
     out.push({
       symbol, name: inst.name, eventId: inst.event_id, tier, end,
       favP, ask, edge, score, cluster: clusterOf(inst.name),
